@@ -3,12 +3,14 @@
 // degrees clockwise so the head of the text leaves the printer first.
 
 import type { LayoutResult } from "./layout";
+import { domCanvasFactory, type CanvasFactory } from "./canvas";
 
 /** Draw the text onto a fresh canvas in reading orientation. */
-export function renderCanvas(layout: Extract<LayoutResult, { ok: true }>): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = layout.width;
-  canvas.height = layout.height;
+export function renderCanvas(
+  layout: Extract<LayoutResult, { ok: true }>,
+  createCanvas: CanvasFactory = domCanvasFactory,
+): HTMLCanvasElement {
+  const canvas = createCanvas(layout.width, layout.height);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("canvas-2d-unavailable");
   ctx.fillStyle = "#ffffff";
@@ -27,10 +29,11 @@ export function renderCanvas(layout: Extract<LayoutResult, { ok: true }>): HTMLC
 }
 
 /** Rotate a canvas 90 degrees clockwise (exact pixel permutation). */
-export function rotate90CW(src: HTMLCanvasElement): HTMLCanvasElement {
-  const dst = document.createElement("canvas");
-  dst.width = src.height;
-  dst.height = src.width;
+export function rotate90CW(
+  src: HTMLCanvasElement,
+  createCanvas: CanvasFactory = domCanvasFactory,
+): HTMLCanvasElement {
+  const dst = createCanvas(src.height, src.width);
   const ctx = dst.getContext("2d");
   if (!ctx) throw new Error("canvas-2d-unavailable");
   ctx.imageSmoothingEnabled = false;

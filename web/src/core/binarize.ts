@@ -1,6 +1,8 @@
 // Otsu binarization for thermal printing (design FR-15). Error diffusion
 // is deliberately not used: it breaks thin strokes on thermal printers.
 
+import { domCanvasFactory, type CanvasFactory } from "./canvas";
+
 /** Otsu threshold for a luminance array; -1 when the image is uniform. */
 export function otsuThreshold(lum: Uint8ClampedArray): number {
   const hist = new Float64Array(256);
@@ -35,10 +37,11 @@ export function otsuThreshold(lum: Uint8ClampedArray): number {
 }
 
 /** Return a binarized copy of the canvas (black ink on white paper). */
-export function binarizeCanvas(src: HTMLCanvasElement): HTMLCanvasElement {
-  const out = document.createElement("canvas");
-  out.width = src.width;
-  out.height = src.height;
+export function binarizeCanvas(
+  src: HTMLCanvasElement,
+  createCanvas: CanvasFactory = domCanvasFactory,
+): HTMLCanvasElement {
+  const out = createCanvas(src.width, src.height);
   const sctx = src.getContext("2d");
   const octx = out.getContext("2d");
   if (!sctx || !octx) throw new Error("canvas-2d-unavailable");

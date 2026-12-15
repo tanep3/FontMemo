@@ -2,3 +2,5 @@ web/node_modules/
 web/site/
 web/tests-dist/
 *.zip
+cli/node_modules/
+cli/dist/
